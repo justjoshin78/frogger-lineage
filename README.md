@@ -12,6 +12,7 @@ Daily-usable. SELinux is enforcing, and builds are signed with private release k
 
 Working:
 - Calls, including VoLTE call audio on the earpiece, mic and Bluetooth
+- Speaker, earpiece and headphone audio with stock C5.0 tuning (volume curves, amp profiles, mic gains)
 - Mobile data, Wi-Fi, Bluetooth and NFC
 - All cameras, audio, sensors and display
 - Fingerprint and face unlock
@@ -20,6 +21,8 @@ Working:
 
 Known gaps:
 - Miracast is built from stock B4.1 blobs, but it hasn't been tested on a device.
+- Speaker protection is off. It needs Awinic's code in Nothing's closed audio library, so the speaker is
+  slightly quieter at maximum volume than on stock. A test branch with the stock audio stack is in progress.
 
 ## What's changed from upstream
 
@@ -28,7 +31,7 @@ points to those forks.
 
 | Project | Main changes |
 |---|---|
-| device/nothing/frogger | Backport to 23.2, NFC detection fix, enforcing SELinux policy, the Glyph app (`glyph/`), face-enroll overlay, 60 Hz minimum refresh |
+| device/nothing/frogger | Backport to 23.2, NFC detection fix, enforcing SELinux policy, the Glyph app (`glyph/`), face-enroll overlay, 60 Hz minimum refresh, stock C5.0 audio configs for the aw882xx amps |
 | vendor/nothing/frogger | System-side blobs from stock B4.1 (telephony, IMS, QCC, Miracast) in place of the Android 17 ones |
 | hardware/nothing | `libdmabufheap` and `libcxx` shims for the B4.1 blobs |
 | kernel/nothing/sm7635 | `vendor/frogger.config` fragment (frogger audio dailinks) |
@@ -95,21 +98,35 @@ Host notes:
 
 The zip also flashes the stock **C5.0** firmware (abl, xbl, tz, modem, …).
 
-1. Unlock the bootloader.
-2. Download `recovery.img` from the same release as the zip, and flash it from the bootloader:
-   `fastboot flash recovery recovery.img`. The image has no kernel of its own and uses the one in `boot`.
-3. Boot into recovery: `fastboot reboot recovery`. Or power off, then hold Power and Volume Up.
-4. In recovery, choose **Apply update → Apply from ADB**, then run `adb sideload lineage-23.2-…-frogger.zip`.
+### From stock Nothing OS
 
-Flashing the zip also updates LineageOS recovery, so step 2 is only needed once.
+A factory reset is required, and it erases internal storage, so back up first.
+
+1. In stock, remove your Google account and screen lock. Otherwise Factory Reset Protection can stay
+   active after the reset.
+2. Unlock the bootloader.
+3. Download `recovery.img` from the same release as the zip, and flash it from the bootloader:
+   `fastboot flash recovery recovery.img`. The image has no kernel of its own and uses the one in `boot`.
+4. Boot into recovery: `fastboot reboot recovery`. Or power off, then hold Power and Volume Up.
+5. Choose **Factory reset → Format data / factory reset**.
+6. Choose **Apply update → Apply from ADB**, then run `adb sideload lineage-23.2-…-frogger.zip`.
+7. Optional: sideload GApps before the first boot. Then reboot.
+
+### Updating from an earlier build
+
+No reset is needed, and your data is kept:
+
+```bash
+adb reboot recovery
+```
+
+Then choose **Apply update → Apply from ADB**, run `adb sideload lineage-23.2-…-frogger.zip`, and reboot.
+Flashing the zip also updates LineageOS recovery.
 
 Release-zip signing:
 - The release zips are signed with this project's own key.
 - If you're coming from a build signed with other keys, recovery shows "signature verification failed" on the first flash. Choose **Yes** to install anyway.
 - Moving between differently-signed builds keeps app data, but a clean install is safer.
-
-Coming from stock with a screen lock or Google account set up: Factory Reset Protection can stay active after
-a format. Remove the account in stock before unlocking.
 
 ## Credits and notice
 
