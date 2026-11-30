@@ -12,7 +12,7 @@ Daily-usable. SELinux is enforcing, and builds are signed with private release k
 
 Working:
 - Calls, including VoLTE call audio on the earpiece, mic and Bluetooth
-- Speaker, earpiece and headphone audio with stock C5.0 tuning (volume curves, amp profiles, mic gains)
+- Speaker, earpiece and headphone audio on Nothing's stock C5.0 audio stack, with speaker protection
 - Mobile data, Wi-Fi, Bluetooth and NFC
 - All cameras, audio, sensors and display
 - Fingerprint and face unlock
@@ -21,8 +21,6 @@ Working:
 
 Known gaps:
 - Miracast is built from stock B4.1 blobs, but it hasn't been tested on a device.
-- Speaker protection is off. It needs Awinic's code in Nothing's closed audio library, so the speaker is
-  slightly quieter at maximum volume than on stock. A test branch with the stock audio stack is in progress.
 
 ## What's changed from upstream
 
@@ -31,8 +29,8 @@ points to those forks.
 
 | Project | Main changes |
 |---|---|
-| device/nothing/frogger | Backport to 23.2, NFC detection fix, enforcing SELinux policy, the Glyph app (`glyph/`), face-enroll overlay, 60 Hz minimum refresh, stock C5.0 audio configs for the aw882xx amps |
-| vendor/nothing/frogger | System-side blobs from stock B4.1 (telephony, IMS, QCC, Miracast) in place of the Android 17 ones |
+| device/nothing/frogger | Backport to 23.2, NFC detection fix, enforcing SELinux policy, the Glyph app (`glyph/`), face-enroll overlay, 60 Hz minimum refresh, stock C5.0 audio stack (HAL, PAL, AGM) and configs, so the aw882xx amps get Awinic speaker protection |
+| vendor/nothing/frogger | System-side blobs from stock B4.1 (telephony, IMS, QCC, Miracast) in place of the Android 17 ones; stock C5.0 audio HAL/PAL/AGM blobs |
 | hardware/nothing | `libdmabufheap` and `libcxx` shims for the B4.1 blobs |
 | kernel/nothing/sm7635 | `vendor/frogger.config` fragment (frogger audio dailinks) |
 | kernel/nothing/sm7635-modules | Build fixes for aw882xx, video, qcacld-3.0 and touch drivers |
