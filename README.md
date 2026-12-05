@@ -18,6 +18,7 @@ Working:
 - Fingerprint and face unlock
 - Haptics and charging
 - Glyph lights, through the bundled Glyph app
+- Nothing Camera (stock), including night mode, video and full-quality background processing
 
 Known gaps:
 - Miracast is built from stock B4.1 blobs, but it hasn't been tested on a device.
@@ -29,12 +30,14 @@ points to those forks.
 
 | Project | Main changes |
 |---|---|
-| device/nothing/frogger | Backport to 23.2, NFC detection fix, enforcing SELinux policy, the Glyph app (`glyph/`), face-enroll overlay, 60 Hz minimum refresh, stock C5.0 audio stack (HAL, PAL, AGM) and configs, so the aw882xx amps get Awinic speaker protection |
-| vendor/nothing/frogger | System-side blobs from stock B4.1 (telephony, IMS, QCC, Miracast) in place of the Android 17 ones; stock C5.0 audio HAL/PAL/AGM blobs |
+| device/nothing/frogger | Backport to 23.2, NFC detection fix, enforcing SELinux policy, the Glyph app (`glyph/`), face-enroll overlay, 60 Hz minimum refresh, stock C5.0 audio stack (HAL, PAL, AGM) and configs, so the aw882xx amps get Awinic speaker protection, stock Nothing Camera with its camera HAL, policy and props |
+| vendor/nothing/frogger | System-side blobs from stock B4.1 (telephony, IMS, QCC, Miracast) in place of the Android 17 ones; stock C5.0 audio HAL/PAL/AGM blobs; Nothing Camera, its camera HAL, postproc and ArcSoft algorithm libs |
 | hardware/nothing | `libdmabufheap` and `libcxx` shims for the B4.1 blobs |
 | kernel/nothing/sm7635 | `vendor/frogger.config` fragment (frogger audio dailinks) |
 | kernel/nothing/sm7635-modules | Build fixes for aw882xx, video, qcacld-3.0 and touch drivers |
 | frameworks/base | Default minimum refresh rate of 60 Hz. The panel treats 30 Hz as always-on display, which makes brightness flash. |
+| frameworks/av | `IOfflineProcService` (`media.offline`), the offline post-processing service Nothing Camera uses |
+| packages/apps/Glimpse | Handles the camera review intent, and shows a photo that's still processing instead of closing |
 | packages/apps/Settings | `config_face_enroll_hal_preview`: the face HAL draws the enrollment preview, because it needs the front camera itself |
 
 [`patches/`](patches) holds one-line build fixes for repos that aren't forked:
