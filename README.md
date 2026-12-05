@@ -35,10 +35,10 @@ points to those forks.
 | hardware/nothing | `libdmabufheap` and `libcxx` shims for the B4.1 blobs |
 | kernel/nothing/sm7635 | `vendor/frogger.config` fragment (frogger audio dailinks) |
 | kernel/nothing/sm7635-modules | Build fixes for aw882xx, video, qcacld-3.0 and touch drivers |
-| frameworks/base | Default minimum refresh rate of 60 Hz. The panel treats 30 Hz as always-on display, which makes brightness flash. |
+| frameworks/base | Default minimum refresh rate of 60 Hz. The panel treats 30 Hz as always-on display, which makes brightness flash. Option to hide quick settings on a secure lock screen. |
 | frameworks/av | `IOfflineProcService` (`media.offline`), the offline post-processing service Nothing Camera uses |
 | packages/apps/Glimpse | Handles the camera review intent, and shows a photo that's still processing instead of closing |
-| packages/apps/Settings | `config_face_enroll_hal_preview`: the face HAL draws the enrollment preview, because it needs the front camera itself |
+| packages/apps/Settings | `config_face_enroll_hal_preview`: the face HAL draws the enrollment preview, because it needs the front camera itself; toggle to hide quick settings when locked |
 
 [`patches/`](patches) holds one-line build fixes for repos that aren't forked:
 - `vendor_available` on skia, XMP-Toolkit-SDK and google-highway
