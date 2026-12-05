@@ -99,6 +99,8 @@ Host notes:
 
 The zip also flashes the stock **C5.0** firmware (abl, xbl, tz, modem, …).
 
+From 20261205 the zip is over GitHub's 2 GB limit for release files, so releases split it into `.zip.001` and `.zip.002`. Join them before flashing with `cat file.zip.001 file.zip.002 > file.zip` (on Windows, `copy /b file.zip.001 + file.zip.002 file.zip`), and check the sha256 against `SHA256SUMS`.
+
 ### From stock Nothing OS
 
 A factory reset is required, and it erases internal storage, so back up first.
