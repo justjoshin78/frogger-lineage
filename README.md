@@ -10,6 +10,9 @@ Prebuilt zips and the matching `recovery.img` are on the [Releases](../../releas
 
 Daily-usable. SELinux is enforcing, and builds are signed with private release keys.
 
+The kernel source is at Linux 6.1.195, with Google's December 2026 Android security tag merged. Zips dated before
+20261227 still have 6.1.177.
+
 Working:
 - Calls, including VoLTE call audio on the earpiece, mic and Bluetooth
 - Speaker, earpiece and headphone audio on Nothing's stock C5.0 audio stack, with speaker protection
@@ -33,8 +36,8 @@ points to those forks.
 | device/nothing/frogger | Backport to 23.2, NFC detection fix, enforcing SELinux policy, the Glyph app (`glyph/`), face-enroll overlay, 60 Hz minimum refresh, stock C5.0 audio stack (HAL, PAL, AGM) and configs, so the aw882xx amps get Awinic speaker protection, stock Nothing Camera with its camera HAL, policy and props |
 | vendor/nothing/frogger | System-side blobs from stock B4.1 (telephony, IMS, QCC, Miracast) in place of the Android 17 ones; stock C5.0 audio HAL/PAL/AGM blobs; Nothing Camera, its camera HAL, postproc and ArcSoft algorithm libs |
 | hardware/nothing | `libdmabufheap` and `libcxx` shims for the B4.1 blobs |
-| kernel/nothing/sm7635 | `vendor/frogger.config` fragment (frogger audio dailinks) |
-| kernel/nothing/sm7635-modules | Build fixes for aw882xx, video, qcacld-3.0 and touch drivers |
+| kernel/nothing/sm7635 | `vendor/frogger.config` fragment (frogger audio dailinks); Android common kernel merges: `ASB-2026-12-07_14-6.1`, then `android14-6.1` up to 6.1.195 |
+| kernel/nothing/sm7635-modules | Build fixes for aw882xx, video, qcacld-3.0 and touch drivers, including qcacld-3.0 support for the 6.1.195 cfg80211 API. Sync it together with the kernel |
 | frameworks/base | Default minimum refresh rate of 60 Hz. The panel treats 30 Hz as always-on display, which makes brightness flash. Option to hide quick settings on a secure lock screen. |
 | frameworks/av | `IOfflineProcService` (`media.offline`), the offline post-processing service Nothing Camera uses |
 | packages/apps/Glimpse | Handles the camera review intent, and shows a photo that's still processing instead of closing |
