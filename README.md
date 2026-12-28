@@ -37,7 +37,7 @@ points to those forks.
 
 | Project | Main changes |
 |---|---|
-| device/nothing/frogger | Backport to 23.2, NFC detection fix, enforcing SELinux policy, the Glyph app (`glyph/`), face-enroll overlay, 60 Hz minimum refresh, stock C5.0 audio stack (HAL, PAL, AGM) and configs, so the aw882xx amps get Awinic speaker protection, stock Nothing Camera with its camera HAL, policy and props |
+| device/nothing/frogger | Backport to 23.2, NFC detection fix, enforcing SELinux policy, the Glyph app (`glyph/`), face-enroll overlay, 60 Hz minimum refresh, stock C5.0 audio stack (HAL, PAL, AGM) and configs, so the aw882xx amps get Awinic speaker protection, stock Nothing Camera with its camera HAL, policy and props, the Updater's address |
 | vendor/nothing/frogger | System-side blobs from stock B4.1 (telephony, IMS, QCC, Miracast) in place of the Android 17 ones; stock C5.0 audio HAL/PAL/AGM blobs; Nothing Camera, its camera HAL, postproc and ArcSoft algorithm libs |
 | hardware/nothing | `libdmabufheap` and `libcxx` shims for the B4.1 blobs |
 | kernel/nothing/sm7635 | `vendor/frogger.config` fragment (frogger audio dailinks); Android common kernel merges: `ASB-2026-12-07_14-6.1`, then `android14-6.1` up to 6.1.195 |
@@ -108,6 +108,30 @@ LINEAGE_TOP=$PWD ../frogger-lineage/build_frogger.sh bacon
 
 The zip is written to `out/target/product/frogger/lineage-23.2-<date>-UNOFFICIAL-frogger.zip`.
 
+### Differential updates
+
+[`frogger_ota.py`](frogger_ota.py) keeps each build and makes a differential from the last released one, the baseline.
+It needs the build's target files, so build both, then package them:
+
+```bash
+m bacon target-files-package
+LINEAGE_TOP=$PWD ../frogger-lineage/frogger_ota.py package
+LINEAGE_TOP=$PWD ../frogger-lineage/frogger_ota.py verify <incremental>
+```
+
+Everything goes in `../ota-baselines/<incremental>/`, about 7 GB a build. The first build becomes the baseline.
+`verify` rebuilds every partition from the baseline and the differential, and compares it with the new build.
+
+To release a build:
+1. Run `frogger_ota.py release <incremental> <release tag>`. It writes the Updater's lists in `ota/` and makes this
+   build the next baseline. Do this for the first baseline too, or its Updater reports an error.
+2. Publish the GitHub release with that tag. Attach the full zip parts, `recovery.img` and the differential, and don't
+   rename the differential.
+3. Push the `ota/` lists last, because phones see the update as soon as they're on `main`.
+
+Never lose the baseline's `target_files.zip`, or the next differential can't be made. If you use your own fork, change
+`RELEASES` in the script and `lineage.updater.uri` in the device tree's `product.prop`.
+
 Host notes:
 - Run the build from a clean shell environment. The build script does this.
 - On Arch, install `libxcrypt-compat`, because the bundled perl needs `libcrypt.so.1`.
@@ -142,6 +166,21 @@ adb reboot recovery
 
 Then choose **Apply update → Apply from ADB**, run `adb sideload lineage-23.2-…-frogger.zip`, and reboot.
 Flashing the zip also updates LineageOS recovery.
+
+### Updating from inside LineageOS
+
+Builds after 20261228-security can update from **Settings → System → System updates**. These updates are differentials: they
+hold only what changed since the previous release, so they also stay under GitHub's file size limit. Install the first
+build that supports this with `adb sideload`; the release after it is the first one the Updater can offer.
+
+A differential installs only if the phone runs exactly the previous release with unmodified system partitions. It
+refuses to install, and leaves the running system as it was, if you:
+- sideloaded GApps or anything else that changes the system partitions
+- patched the boot image, for example for root
+- mounted a system partition read-write
+
+The Updater still offers the update in those cases, but it can't install. Sideload the full zip instead, and then
+GApps again if you use them. If you skipped a release, the Updater goes through the releases one at a time.
 
 Release-zip signing:
 - The release zips are signed with this project's own key.
