@@ -47,9 +47,10 @@ points to those forks.
 | packages/apps/Glimpse | Handles the camera review intent, and shows a photo that's still processing instead of closing |
 | packages/apps/Settings | `config_face_enroll_hal_preview`: the face HAL draws the enrollment preview, because it needs the front camera itself; toggle to hide quick settings when locked |
 
-[`patches/`](patches) holds one-line build fixes for repos that aren't forked:
+[`patches/`](patches) holds small fixes for repos that aren't forked:
 - `vendor_available` on skia, XMP-Toolkit-SDK and google-highway
 - A renamed IPA kernel-headers module in qcom-caf
+- Updater: falls back to IPv4 within seconds when a network's IPv6 is broken
 
 [`docs/BUILD_NOTES.md`](docs/BUILD_NOTES.md) is the full working log.
 

@@ -1,0 +1,80 @@
+diff --git a/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt b/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt
+index 2f1407f..d1b347e 100644
+--- a/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt
++++ b/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt
+@@ -6,11 +6,14 @@ package org.lineageos.updater.data.source.network
+ 
+ import android.content.Context
+ import kotlinx.serialization.json.Json
++import okhttp3.Dns
+ import okhttp3.OkHttpClient
+ import okhttp3.Request
+ import org.lineageos.updater.R
+ import org.lineageos.updater.deviceinfo.DeviceInfoUtils
+ import java.io.IOException
++import java.net.Inet6Address
++import java.net.InetAddress
+ import java.util.concurrent.TimeUnit
+ 
+ class UpdatesNetworkDataSource(private val context: Context) {
+@@ -30,6 +33,8 @@ class UpdatesNetworkDataSource(private val context: Context) {
+ 
+     private val client = OkHttpClient.Builder()
+         .callTimeout(10, TimeUnit.SECONDS)
++        .connectTimeout(3, TimeUnit.SECONDS)
++        .dns(AlternatingDns)
+         .followRedirects(false)
+         .build()
+ 
+@@ -49,3 +54,20 @@ class UpdatesNetworkDataSource(private val context: Context) {
+         return Json.decodeFromString<List<NetworkUpdate>>(responseBody)
+     }
+ }
++
++/**
++ * Alternates between IPv6 and IPv4 addresses, keeping the system's preferred family first.
++ * OkHttp 4 tries addresses one at a time, so on a network with broken IPv6 a server with several
++ * IPv6 addresses would otherwise use up the whole call timeout before IPv4 is tried.
++ */
++private object AlternatingDns : Dns {
++    override fun lookup(hostname: String): List<InetAddress> {
++        val addresses = Dns.SYSTEM.lookup(hostname)
++        val (preferred, other) = addresses.partition {
++            (it is Inet6Address) == (addresses.first() is Inet6Address)
++        }
++        return (0 until maxOf(preferred.size, other.size)).flatMap {
++            listOfNotNull(preferred.getOrNull(it), other.getOrNull(it))
++        }
++    }
++}
+diff --git a/app/src/main/java/org/lineageos/updater/download/HttpURLConnectionClient.java b/app/src/main/java/org/lineageos/updater/download/HttpURLConnectionClient.java
+index 70f4094..4147979 100644
+--- a/app/src/main/java/org/lineageos/updater/download/HttpURLConnectionClient.java
++++ b/app/src/main/java/org/lineageos/updater/download/HttpURLConnectionClient.java
+@@ -28,6 +28,9 @@ public class HttpURLConnectionClient implements DownloadClient {
+     // Ref: mozilla-mobile/firefox-android AbstractFetchDownloadService.CHUNK_SIZE
+     private static final int CHUNK_SIZE = 32 * 1024;
+ 
++    // Applies to each address in turn. Without it, a network with broken IPv6 takes minutes per address.
++    private static final int CONNECT_TIMEOUT_MS = 5000;
++
+     private HttpURLConnection mClient;
+ 
+     private final File mDestination;
+@@ -50,6 +53,7 @@ public class HttpURLConnectionClient implements DownloadClient {
+             DownloadClient.DownloadCallback callback,
+             boolean useDuplicateLinks) throws IOException {
+         mClient = (HttpURLConnection) new URL(url).openConnection();
++        mClient.setConnectTimeout(CONNECT_TIMEOUT_MS);
+         mDestination = destination;
+         mProgressListener = progressListener;
+         mCallback = callback;
+@@ -247,7 +251,7 @@ public class HttpURLConnectionClient implements DownloadClient {
+                     }
+                     Log.d(TAG, "Downloading from " + newUrl);
+                     changeClientUrl(url);
+-                    mClient.setConnectTimeout(5000);
++                    mClient.setConnectTimeout(CONNECT_TIMEOUT_MS);
+                     mClient.connect();
+                     if (!isSuccessCode(mClient.getResponseCode())) {
+                         throw new IOException("Server replied with " + mClient.getResponseCode());
