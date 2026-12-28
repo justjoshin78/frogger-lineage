@@ -13,6 +13,10 @@ Daily-usable. SELinux is enforcing, and builds are signed with private release k
 The kernel source is at Linux 6.1.195, with Google's December 2026 Android security tag merged. Zips dated before
 20261227 still have 6.1.177.
 
+The Android security patch level is 2026-12-01, from LineageOS's December updates. Zips dated before 20261228 have
+2026-10-01. The vendor patch level stays at 2026-04-05, because it covers the stock Nothing and Qualcomm blobs.
+Android ties its encryption keys to the patch level, so going back to a build with an older one may need a data wipe.
+
 Working:
 - Calls, including VoLTE call audio on the earpiece, mic and Bluetooth
 - Speaker, earpiece and headphone audio on Nothing's stock C5.0 audio stack, with speaker protection
@@ -61,6 +65,16 @@ mkdir -p .repo/local_manifests
 cp ../frogger-lineage/local_manifests/frogger.xml .repo/local_manifests/
 repo sync -c -j8
 ../frogger-lineage/apply-patches.sh .
+```
+
+If you're updating a tree synced before December 2026, `repo sync` may stop with `--force-sync not enabled`. LineageOS
+moved these repos from AOSP to its own forks. Force only these, then run the normal sync again. `--force-sync` can
+discard local git data in the repos it's given, so save any work you have in them first:
+
+```bash
+repo sync -c --force-sync external/aac external/hplip external/tremolo \
+    packages/modules/CellBroadcastService packages/modules/CrashRecovery packages/modules/NeuralNetworks \
+    packages/modules/Telephony packages/services/Iwlan system/apex system/gsid system/keymint trusty/user/base
 ```
 
 ### Signing keys
