@@ -127,7 +127,9 @@ def package():
     build.mkdir(parents=True, exist_ok=True)
     copy(TARGET_FILES, build / "target_files.zip")
     copy(zips[-1], build / f"lineage-{version}.zip")
-    copy(PRODUCT_OUT / "recovery.img", build / "recovery.img")
+    # Not out/'s recovery.img: that differs from the one the OTA installs, and a differential refuses to
+    # install over a recovery partition it doesn't recognise.
+    (build / "recovery.img").write_bytes(read_target(TARGET_FILES, "IMAGES/recovery.img"))
     print(f"Kept build {incr} in {build}")
     base = get_baseline()
     if base is None:
