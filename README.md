@@ -50,7 +50,7 @@ points to those forks.
 [`patches/`](patches) holds small fixes for repos that aren't forked:
 - `vendor_available` on skia, XMP-Toolkit-SDK and google-highway
 - A renamed IPA kernel-headers module in qcom-caf
-- Updater: falls back to IPv4 within seconds when a network's IPv6 is broken
+- Updater: falls back to IPv4 within seconds when a network's IPv6 is broken, and treats a missing update list as no updates
 
 [`docs/BUILD_NOTES.md`](docs/BUILD_NOTES.md) is the full working log.
 
@@ -125,7 +125,7 @@ Everything goes in `../ota-baselines/<incremental>/`, about 7 GB a build. The fi
 
 To release a build:
 1. Run `frogger_ota.py release <incremental> <release tag>`. It writes the Updater's lists in `ota/` and makes this
-   build the next baseline. Do this for the first baseline too, or its Updater reports an error.
+   build the next baseline. Do this for the first baseline too.
 2. Publish the GitHub release with that tag. Attach the full zip parts, `recovery.img` and the differential, and don't
    rename the differential.
 3. Push the `ota/` lists last, because phones see the update as soon as they're on `main`.

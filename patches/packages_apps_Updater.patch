@@ -1,10 +1,12 @@
 diff --git a/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt b/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt
-index 2f1407f..d1b347e 100644
+index 2f1407f..127aa39 100644
 --- a/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt
 +++ b/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt
-@@ -6,11 +6,14 @@ package org.lineageos.updater.data.source.network
+@@ -5,14 +5,21 @@
+ package org.lineageos.updater.data.source.network
  
  import android.content.Context
++import android.util.Log
  import kotlinx.serialization.json.Json
 +import okhttp3.Dns
  import okhttp3.OkHttpClient
@@ -12,12 +14,17 @@ index 2f1407f..d1b347e 100644
  import org.lineageos.updater.R
  import org.lineageos.updater.deviceinfo.DeviceInfoUtils
  import java.io.IOException
++import java.net.HttpURLConnection
 +import java.net.Inet6Address
 +import java.net.InetAddress
  import java.util.concurrent.TimeUnit
  
++private const val TAG = "UpdatesNetworkDataSource"
++
  class UpdatesNetworkDataSource(private val context: Context) {
-@@ -30,6 +33,8 @@ class UpdatesNetworkDataSource(private val context: Context) {
+     private val serverUrl: String
+         get() {
+@@ -30,6 +37,8 @@ class UpdatesNetworkDataSource(private val context: Context) {
  
      private val client = OkHttpClient.Builder()
          .callTimeout(10, TimeUnit.SECONDS)
@@ -26,7 +33,19 @@ index 2f1407f..d1b347e 100644
          .followRedirects(false)
          .build()
  
-@@ -49,3 +54,20 @@ class UpdatesNetworkDataSource(private val context: Context) {
+@@ -39,6 +48,11 @@ class UpdatesNetworkDataSource(private val context: Context) {
+             .build()
+ 
+         val responseBody = client.newCall(request).execute().use { response ->
++            // The server has one list per build, so a missing list means no updates for this build.
++            if (response.code == HttpURLConnection.HTTP_NOT_FOUND) {
++                Log.w(TAG, "No update list at ${request.url}")
++                return emptyList()
++            }
+             if (!response.isSuccessful) {
+                 throw IOException("Unexpected HTTP status: ${response.code}")
+             }
+@@ -49,3 +63,20 @@ class UpdatesNetworkDataSource(private val context: Context) {
          return Json.decodeFromString<List<NetworkUpdate>>(responseBody)
      }
  }
