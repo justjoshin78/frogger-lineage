@@ -170,9 +170,9 @@ Flashing the zip also updates LineageOS recovery.
 
 ### Updating from inside LineageOS
 
-Builds after 20261228-security can update from **Settings → System → System updates**. These updates are differentials: they
-hold only what changed since the previous release, so they also stay under GitHub's file size limit. Install the first
-build that supports this with `adb sideload`; the release after it is the first one the Updater can offer.
+From 20261229-ota, builds can update from **Settings → System → System updates**. These updates are differentials: they
+hold only what changed since the previous release, so they also stay under GitHub's file size limit. Install
+20261229-ota or a later full zip once with `adb sideload`; the release after it is the first one the Updater can offer.
 
 A differential installs only if the phone runs exactly the previous release with unmodified system partitions. It
 refuses to install, and leaves the running system as it was, if you:
