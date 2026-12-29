@@ -1,3 +1,16 @@
+diff --git a/app/src/main/java/org/lineageos/updater/UpdatesActivity.java b/app/src/main/java/org/lineageos/updater/UpdatesActivity.java
+index 2213f44..11b1509 100644
+--- a/app/src/main/java/org/lineageos/updater/UpdatesActivity.java
++++ b/app/src/main/java/org/lineageos/updater/UpdatesActivity.java
+@@ -203,6 +203,8 @@ public class UpdatesActivity extends UpdatesScaffoldActivity implements UpdateIm
+         }
+ 
+         controller.setUpdatesAvailableOnline(onlineUpdateIds, true);
++        // The list may have been drawn before these updates were in the controller, which leaves them out.
++        notifyControllerStateChanged();
+     }
+ 
+     private void handleDownloadStatusChange(String downloadId) {
 diff --git a/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt b/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt
 index 2f1407f..127aa39 100644
 --- a/app/src/main/java/org/lineageos/updater/data/source/network/UpdatesNetworkDataSource.kt

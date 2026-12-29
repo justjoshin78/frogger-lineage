@@ -50,7 +50,7 @@ points to those forks.
 [`patches/`](patches) holds small fixes for repos that aren't forked:
 - `vendor_available` on skia, XMP-Toolkit-SDK and google-highway
 - A renamed IPA kernel-headers module in qcom-caf
-- Updater: falls back to IPv4 within seconds when a network's IPv6 is broken, and treats a missing update list as no updates
+- Updater: falls back to IPv4 within seconds when a network's IPv6 is broken, treats a missing update list as no updates, and always shows an update it has just found
 
 [`docs/BUILD_NOTES.md`](docs/BUILD_NOTES.md) is the full working log.
 
