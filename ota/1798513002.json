@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "datetime": 1798606371,
+    "files": [
+      {
+        "filename": "lineage-23.2-20261230-UNOFFICIAL-frogger-from-1798513002.zip",
+        "os_patch_level": "2026-12-01",
+        "os_sdk_level": 36,
+        "ota_property_files": "payload_metadata.bin:5889:999042,payload.bin:5889:1018273,payload_properties.txt:1024220:153,apex_info.pb:3066:1550,care_map.pb:4663:1179,metadata:69:768,metadata.pb:905:2113                  ",
+        "sha256": "38fea85e4e4624c848401b3f560e33ba36a4af9496afa3ce8255786df7a68948",
+        "size": 1028452,
+        "url": "https://github.com/justjoshin78/frogger-lineage/releases/download/20261230-stability/lineage-23.2-20261230-UNOFFICIAL-frogger-from-1798513002.zip"
+      }
+    ],
+    "type": "UNOFFICIAL",
+    "version": "23.2"
+  }
+]
